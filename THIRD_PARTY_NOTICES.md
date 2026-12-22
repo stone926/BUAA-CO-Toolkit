@@ -30,11 +30,11 @@ Per-platform provenance, copyright, license and source details:
 
 ### Corresponding source
 
-The [v1.6.4 GitHub Release](https://github.com/stone926/BUAA-CO-Toolkit/releases/tag/v1.6.4)
+The [v1.6.5 GitHub Release](https://github.com/stone926/BUAA-CO-Toolkit/releases/tag/v1.6.5)
 provides the corresponding source alongside the VSIX. Its source assets are the
 eight archives named in the per-platform `CORRESPONDING_SOURCES.json`
 (`v13_0.tar.gz` and the seven MSYS2 `*.src.tar.zst` packages), the checksum
-file `SHA256SUMS`, and `buaa-co-toolkit-1.6.4-source.tar.gz`, a snapshot of the
+file `SHA256SUMS`, and `buaa-co-toolkit-1.6.5-source.tar.gz`, a snapshot of the
 tagged BUAA CO Toolkit repository containing the extension-side build and
 patch scripts (including `vendor/iverilog/build-linux.sh`, the UTF-8 manifest
 patch script and its manifest). For other releases, use the GitHub Release
