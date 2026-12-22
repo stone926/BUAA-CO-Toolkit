@@ -4,8 +4,8 @@ This directory contains the complete Icarus Verilog 13.0 installation prefix
 built from the unmodified upstream v13_0 source archive on native linux-x64
 in an Ubuntu 22.04 container. It is distributed with BUAA CO Toolkit for the
 extension's Verilog compiler and simulator integration. Icarus Verilog
-remains under its upstream licenses; the repository's top-level license
-does not replace or restrict them.
+remains under its upstream licenses; the repository's MIT license covers the
+extension's own code and does not replace or restrict them.
 
 BUAA CO Toolkit adds this notice and a copy of the upstream license text
 under [licenses/](licenses/iverilog-COPYING.txt). The complete installed
@@ -15,7 +15,12 @@ prefix is retained, including targets, VPI modules, headers and documentation.
 
 - Upstream: <https://github.com/steveicarus/iverilog>
 - Version: Icarus Verilog 13.0, tag v13_0
-- Copyright and license terms: [upstream COPYING](licenses/iverilog-COPYING.txt)
+- License: GPL-2.0-or-later AND LGPL-2.1-or-later
+- Copyright: Copyright (c) 2000-2026 Stephen Williams (steve@icarus.com) and the
+  Icarus Verilog contributors; the LGPL-2.1-or-later UDP primitives are
+  Copyright (C) 2011-2016 Cary R. (cygcary@yahoo.com)
+- License terms: [upstream COPYING (GPLv2)](licenses/iverilog-COPYING.txt),
+  [GPL-3.0](../GPL-3.0.txt), and [LGPL-2.1](../LGPL-2.1.txt)
 - Source URL: <https://github.com/steveicarus/iverilog/archive/refs/tags/v13_0.tar.gz>
 - Source SHA-256: c897bbfa9848688982c6d5c30529fc29d68df0b9ff22ffa73bad89db73a7ce49
 - Shared source manifest: [CORRESPONDING_SOURCES.json](../CORRESPONDING_SOURCES.json)
@@ -26,6 +31,22 @@ prefix is retained, including targets, VPI modules, headers and documentation.
 
 The source archive is also distributed with the extension's GitHub Release
 attachments and its SHA-256 is recorded in the release's SHA256SUMS file.
+
+## Licensing and GPLv3 redistribution
+
+Icarus Verilog 13.0 includes components under `GPL-2.0-or-later` and
+`LGPL-2.1-or-later` (upstream `tgt-vvp/COPYING.lesser`; the LGPL-2.1-or-later
+parts include the UDP primitives emitted by `tgt-vlog95/logic_lpm.c`). The
+GPL-covered binaries are redistributed under GPL version 3, as permitted by
+their original license terms. The LGPL-covered components remain under
+LGPL-2.1-or-later; their complete corresponding source is in the v13_0 source
+archive.
+
+The same GitHub Release also attaches a
+`buaa-co-toolkit-<version>-source.tar.gz` snapshot of the tagged BUAA CO Toolkit
+repository. It contains the extension-side build recipe
+(`vendor/iverilog/build-linux.sh`), the shared license texts, and this notice
+alongside the source archive.
 
 ## Build configuration
 

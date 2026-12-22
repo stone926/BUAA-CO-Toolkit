@@ -54,7 +54,7 @@ assertFile(
   "out/iverilogRuntime.js",
 );
 const extensionManifest = JSON.parse(readFileSync(join(extensionRoot, "package.json"), "utf8"));
-if (extensionManifest.license !== "SEE LICENSE IN LICENSE") {
+if (extensionManifest.license !== "MIT") {
   fail(`Unexpected extension license field: ${extensionManifest.license ?? "<missing>"}`);
 }
 
@@ -115,6 +115,16 @@ const requiredFiles = [
 
 for (const relativePath of requiredFiles) {
   assertFile(join(runtimeRoot, ...relativePath.split("/")), relativePath);
+}
+for (const relativePath of ["GPL-3.0.txt", "LGPL-2.1.txt"]) {
+  assertFile(join(extensionRoot, "vendor", "iverilog", relativePath), relativePath);
+}
+assertFile(join(extensionRoot, "THIRD_PARTY_NOTICES.md"), "THIRD_PARTY_NOTICES.md");
+const runtimeNotice = readFileSync(join(runtimeRoot, "THIRD_PARTY_NOTICES.md"), "utf8");
+for (const expected of ["GPL version 3", "LGPL-2.1-or-later", "source.tar.gz", "MIT license"]) {
+  if (!runtimeNotice.includes(expected)) {
+    fail(`THIRD_PARTY_NOTICES.md is missing the licensing disclosure: ${expected}`);
+  }
 }
 
 if (runtime.target === "win32-x64") {

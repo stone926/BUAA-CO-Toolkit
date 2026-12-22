@@ -49,7 +49,7 @@
 
 `vendor/iverilog/{win32-x64,darwin-arm64,darwin-x64,linux-x64,linux-arm64}/` 提供固定的 Icarus 13.0 运行时（Windows 为 MSYS2 UCRT64，macOS 为 Homebrew bottle，Linux 为 Ubuntu 22.04 原生构建），使用系统 libc/GLIBC，不分发私有 loader。
 
-每个 target 附 `THIRD_PARTY_NOTICES.md` + `licenses/`，`CORRESPONDING_SOURCES.json` 记录上游源码 URL、大小与 SHA-256（`file` 使用 GitHub Release 不会重写的稳定资产名）。macOS/Linux 额外保留 `include/` 与 `share/` 完整 prefix，Git 保留可执行位，release 打包前会恢复。
+ 每个 target 附 `THIRD_PARTY_NOTICES.md` + `licenses/`，`CORRESPONDING_SOURCES.json` 记录上游源码 URL、大小与 SHA-256（`file` 使用 GitHub Release 不会重写的稳定资产名）。macOS/Linux 额外保留 `include/` 与 `share/` 完整 prefix，Git 保留可执行位，release 打包前会恢复。共享的 `vendor/iverilog/GPL-3.0.txt` 与 `LGPL-2.1.txt` 提供 GPLv3 / LGPL-2.1 正文；各平台 notice 写明 GPLv3 再分发与 Icarus 的 LGPL-2.1-or-later 部件，根目录 `THIRD_PARTY_NOTICES.md` 汇总 MIT 自有许可、第三方范围与对应源码入口。
 
 ## 打包
 

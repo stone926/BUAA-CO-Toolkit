@@ -1,158 +1,189 @@
-# BUAA CO 工具箱
+# BUAA CO Toolkit
 
-面向北航计算机组成（CO）实验的 VS Code 插件。它把 MIPS 汇编、Verilog、Logisim 和 P3–P7 CPU 对拍测试整合到同一个工作流中：少装工具、少配参数，先让项目跑起来。
+面向北航计算机组成（CO）实验 **P0–P7** 的一站式 VS Code 插件。它将 **MIPS 汇编、Verilog、Logisim、内置波形查看、自动 CPU 对拍与流水线冲突分析** 整合到同一个编辑器中——少装工具、少配环境，打开项目就能写代码、跑仿真、查 Bug。
 
-[在 VS Code Marketplace 安装](https://marketplace.visualstudio.com/items?itemName=stone926.buaa-co-toolkit) · [GitHub 仓库](https://github.com/stone926/BUAA-CO-Toolkit) · [发布版本与 VSIX](https://github.com/stone926/BUAA-CO-Toolkit/releases)
+[在 VS Code Marketplace 安装](https://marketplace.visualstudio.com/items?itemName=stone926.buaa-co-toolkit) · [GitHub 仓库](https://github.com/stone926/BUAA-CO-Toolkit) · [离线 VSIX 下载](https://github.com/stone926/BUAA-CO-Toolkit/releases) · [更新日志](https://github.com/stone926/BUAA-CO-Toolkit/blob/main/CHANGELOG.md)
 
-## 快速开始
+## 你能用它做什么
 
-### 1. 安装并确认运行环境
+- **开箱即用**：内置 MIPS 汇编/执行引擎、Icarus Verilog 仿真器、VCD 波形查看器和流水线冲突分析器。**P1、P2 和 P4–P7 无需安装 MARS、ISE、GTKWave 或 Java**。
+- **写代码更顺手**：为 MIPS（`.asm` / `.s` / `.mips`）、Verilog（`.v` / `.vh`）和 Logisim（`.circ`）提供语法高亮、补全、悬浮提示、跨文件跳转、课程 Lint、保存自动检查与内置格式化。
+- **一键仿真与看波形**：无需在 testbench 里手写 `$dumpfile`，直接查看四态波形、GRF 逐寄存器值、MIPS 指令反汇编，还能与 `$display` 写回日志联动。
+- **自动对拍与快速排错**：P3–P7 支持一键持续随机测试或用自己的汇编批量对拍，出错自动停下并保留现场，支持对比写回记录、跳转差异指令、改完源码一键重跑或直接看波形。
 
-可在扩展市场搜索 **BUAA CO Toolkit** 安装；离线安装时，从发布页下载与本机匹配的 VSIX，再在扩展视图的“从 VSIX 安装…”中打开它。
+**目录**：[快速上手](#快速上手) · [按实验阶段使用](#按实验阶段使用) · [内置实用工具](#内置实用工具) · [常用设置与生成文件](#常用设置与生成文件) · [常见问题与使用边界](#常见问题与使用边界) · [反馈与开发维护](#反馈与开发维护)
 
-插件需要 VS Code 1.101 或更高版本，并在以下本地扩展宿主上发布：
+---
 
-| 本地 VS Code 宿主 | 支持情况 | 手动安装的 VSIX |
+## 快速上手
+
+如果你第一次安装本插件，按下面 4 步即可跑通第一个项目。
+
+### 第 1 步：安装插件
+
+1. 在 VS Code 左侧「扩展」面板搜索 **BUAA CO Toolkit** 并安装。
+2. 如需离线安装，前往 [Releases 页面](https://github.com/stone926/BUAA-CO-Toolkit/releases) 下载对应系统的 `.vsix` 文件，然后在扩展面板右上角 `...` → **从 VSIX 安装…** 中选择它。
+
+需要 **VS Code 1.101** 及以上版本，支持以下本地桌面环境：
+
+| 系统与架构 | 支持情况 | 离线 VSIX 后缀 |
 |---|---|---|
 | Windows 10/11 x64 | 支持 | `win32-x64` |
-| macOS 14+，Apple Silicon | 支持 | `darwin-arm64` |
-| macOS 14+，Intel | 支持 | `darwin-x64` |
-| Linux x64（Ubuntu 22.04 / 24.04） | 支持 | `linux-x64` |
-| Linux ARM64（Ubuntu 22.04 / 24.04） | 支持 | `linux-arm64` |
+| macOS 14+（Apple Silicon） | 支持 | `darwin-arm64` |
+| macOS 14+（Intel） | 支持 | `darwin-x64` |
+| Linux x64（Ubuntu 22.04 / 24.04 等 glibc 发行版） | 支持 | `linux-x64` |
+| Linux ARM64（Ubuntu 22.04 / 24.04 等 glibc 发行版） | 支持 | `linux-arm64` |
 | Windows ARM64、Linux ARM32、Alpine / musl | 不支持 | — |
 
-每个平台包只携带对应平台和架构的 Icarus 运行时。Linux 使用系统标准 glibc、libstdc++ 和 libgcc；其他 glibc 发行版不做白名单拦截，但尚未承诺兼容。WSL、Remote SSH 和 Dev Containers 的完整工作流尚未验收。
+> 注：WSL、Remote SSH 和 Dev Containers 的完整工作流尚未验收，建议在本地桌面版 VS Code 中使用。
 
-### 2. 打开项目并选择 Profile
+### 第 2 步：认识插件界面
 
-新项目：先在 VS Code 中打开一个文件夹或工作区，然后在命令面板（`Ctrl+Shift+P`）运行 **`CO: 项目向导`**。向导可以创建课程目录、模板文件，并写入 Profile。
+安装完成后，平时最常用的入口有 4 处：
 
-已有项目：打开目标项目的源码文件，运行 **`CO: 选择项目 Profile`**，选择 P0–P7。选择只保存到当前项目的 `co.project.overrides`，同一工作区里的其它项目保持独立；选择 `auto` 可恢复自动推断。不能唯一推断时，插件会提示你选择。
+1. **左侧活动栏的电路板图标（BUAA CO Toolkit）**：主控制面板，分为三块：
+   - **项目**：显示当前项目、课程阶段（Profile）、工作区、工具链状态，以及 **项目向导** 入口。
+   - **当前上下文**：显示你正在编辑的 `.asm` / `.v` / `.circ` 文件信息。
+   - **操作**：根据当前文件类型与课程阶段，自动列出最常用的按钮；低频入口统一收在最底部的 **更多工具...**。
+   - 编辑 Verilog 文件时，下方还会出现 **信号连线** 视图，光标移到任意信号上即可查看它的驱动与连接。
+2. **编辑器右上角快捷图标**：打开源码文件后自动出现，不用切侧边栏就能一键运行、调试、看波形或启动持续测试。
+3. **代码区右键菜单**：包含生成 Testbench、查看信号连线、检查语法、测试汇编、注入 ROM 等快捷命令。
+4. **底部状态栏 `CO: ...`**：显示当前识别到的课程阶段与工具状态，点击可直接检查工具链。
 
-一个 VS Code 工作区文件夹可以包含多个项目，例如 `p4/` 和 `p5/`。插件按源集合与依赖识别项目，侧边栏分别显示“当前项目”和“工作区”。手动设置示例：`"co.project.overrides": {"p4":{"profile":"P4"},"p5":{"profile":"P5"}}`。`co.project.profile` 保留为工作区默认值；项目专属设置和多项目工作区中的可靠项目推断优先于此默认值。
+### 第 3 步：打开项目并确认 Profile（课程阶段）
 
-### 3. 只配置当前工作流需要的外部工具
+插件通过 **Profile（P0–P7）** 决定采用哪套课程规则、默认指令集和测试方式：
 
-打开 VS Code 设置，搜索 `co.toolchain`。P1 和 P4–P7 的常规 Verilog 检查、手动仿真和自动测试都使用插件随包提供的 Icarus，无需安装 ISE、Homebrew 或 MARS。
+- **已有项目**：直接用 VS Code 打开你的实验文件夹，再打开里面的任意源码文件。插件通常会自动推断出当前属于哪个阶段；若未自动识别或需要手动指定，点击侧边栏的 **Profile** 行（或按 `Ctrl+Shift+P` / `Cmd+Shift+P` 运行 **`CO: 选择项目 Profile`**）选择 `P0`–`P7` 即可，选 `auto` 可恢复自动推断。
+- **新建项目**：用 VS Code 打开一个空文件夹，点击侧边栏 **项目向导**（或命令面板运行 **`CO: 项目向导`**），按引导选择阶段与项目名，即可自动生成课程目录与模板文件。
 
-| 课程阶段或功能 | 需要配置 | 对应设置 |
+> **多项目工作区提示**：如果你把 `p4/`、`p5/` 等多个实验放在同一个 VS Code 文件夹里，插件会按目录与模块依赖分别识别独立项目。手动选择 Profile 只作用于当前所在项目，不会影响同一工作区里的其它项目。
+
+### 第 4 步：配置外部工具（仅 P0 / P3 需要）
+
+绝大多数实验**开箱即用，无需配置任何外部路径**：
+
+| 课程阶段 | 是否需要额外配置 | 需要设置的项 |
 |---|---|---|
-| P0 / P3 Logisim | Logisim JAR；Java 不在 PATH 时再指定 Java | `co.toolchain.logisim`、`co.toolchain.java` |
-| P2 ASM 汇编、运行与交互终端 | 无，使用内置 MARS | — |
-| P1、P4–P7 标准 Verilog 工作流 | 无 | — |
-| P5–P7 流水线冲突分析 | 无，使用插件内置分析器 | — |
+| **P1**（Verilog 入门） | 无需配置（使用内置 Icarus） | — |
+| **P2**（MIPS 汇编） | 无需配置（使用内置 MIPS 引擎） | — |
+| **P4–P7**（Verilog CPU 与冲突分析） | 无需配置（使用内置 Icarus / MIPS / 冲突分析器） | — |
+| **P0 / P3**（Logisim 电路与测试） | 需要本机 Logisim JAR；若 `java` 不在 PATH 中则一并配置 Java 路径 | `co.toolchain.logisim`、`co.toolchain.java` |
 
-工具路径是本机配置；不要把个人绝对路径提交到项目的 `.vscode/settings.json`。配置后运行 **`CO: 检查工具链`**，它只检查当前 Profile 和操作实际需要的工具。
+在 VS Code 设置（`Ctrl+,` / `Cmd+,`）中搜索 `co.toolchain` 填入对应路径，然后点击侧边栏 **工具链** 行（或运行 **`CO: 检查工具链`**）即可确认当前阶段所需工具全部就绪。
 
-### 4. 开始使用
+> 外部工具路径属于本机配置，请写在「用户设置」中，不要把个人电脑的绝对路径提交到项目的 `.vscode/settings.json`。
 
-从左侧活动栏打开 **BUAA CO Toolkit**，在“操作”区按需要执行：
+---
 
-| 目标 | 最快入口 |
+## 按实验阶段使用
+
+### P2 与 MIPS 汇编：编写、运行与单步调试
+
+打开任意 `.asm`、`.s` 或 `.mips` 文件即可启用 MIPS 语法高亮、补全、悬浮文档、标签/符号跳转、重命名、格式化，以及伪指令、缺少退出 `syscall` 等课程提醒。
+
+- **直接运行**：在侧边栏点击 **运行当前 ASM**，或点击编辑器右上角的 **终端图标**（在交互终端中运行，支持手动输入、`EOF` 和 `Ctrl+C`）。如需从文件重定向标准输入，点击侧边栏 **更多工具...** → **ASM 带标准输入运行**。
+- **导出机器码**：点击编辑器右上角的 **导出图标** 或侧边栏 **ASM 导出文本段**，默认在同目录生成 `code.txt`（P7 内核段可在 **更多工具...** 中选择 **ASM 导出内核文本段**）。
+- **单步调试（MARS 调试工作台）**：点击编辑器右上角的 **调试图标**、侧边栏 **MARS 调试工作台**，或命令面板运行 **`CO: 打开 MARS 调试工作台`**。
+  1. 工作台顶部默认跟随当前 Profile，也可手动切换「普通 MARS」或 `P3`–`P7` 课程模式。
+  2. 点击 **汇编** 后，即可在指令列表打断点、单步执行或连续运行，右侧实时查看寄存器、内存、符号表、控制台输出和 syscall 系统服务参考，也可导出 `text` / `ktext` / `data` / `kdata` 为 HexText。
+  3. **模式差异提示**：普通 MARS 模式按 `$v0` 执行内置打印/输入等 syscall 服务，等待输入时可在控制台提交文本或 EOF；`P3`–`P6` 课程模式不调用普通 syscall；**`P7` 课程模式的 `syscall` 只产生 `ExcCode=8` 异常并跳转到 `0x4180` 交给内核处理**。工作台展示指令级架构状态，不模拟 Timer 周期与外部中断，不支持反向单步或手工修改机器状态。
+
+### P1（Verilog 独立模块）：语法检查、仿真与看波形
+
+打开 `.v` / `.vh` 文件后，即可获得语法高亮、模块/信号大纲、跨文件跳转、课程 Lint、隐式连线/位宽/端口连接检查与保存时内置 Icarus 语法检查。
+
+1. **查看信号连线**：将光标放在任意信号名上（或右键 → **查看 Verilog 信号连线**），即可在侧边栏的 **信号连线** 视图中跳转该信号的驱动与使用位置。
+2. **首次运行仿真**：在你的模块文件中点击编辑器右上角的 **运行按钮**（或侧边栏 **运行 Verilog 仿真**）。
+   - 如果项目里还没有对应的 testbench，插件会自动在 `.co/tb/<模块名>_tb.v` 生成一份激励模板并打开（本次不启动仿真）。
+   - 在模板中的「在此编写激励」位置填好输入后，再次点击运行（在模块文件或 testbench 中点都可以），`$monitor` / `$display` 输出会显示在「输出」面板，并保存到 `.co/out/<模块名>_tb.sim.out`。
+   - 插件不会覆盖 `.co/tb/` 中已有的 testbench；你自己在项目中创建的 `*_tb.v`、`*_testbench.v`、`tb.v` 或 `testbench.v` 也会被直接识别并运行。
+3. **查看波形**：点击编辑器右上角的 **波形按钮** 或侧边栏 **仿真并查看波形**，自动记录信号并在 VS Code 中打开波形。
+
+### P0 与 P3（Logisim 电路）：打开、注入 ROM 与自动对拍
+
+先确保已在设置中配置 `co.toolchain.logisim`（以及必要时的 `co.toolchain.java`），然后打开你的 `.circ` 文件：
+
+- **常用操作**：侧边栏点击 **打开 Logisim 电路**（或编辑器右上角电路板图标）直接用 Logisim 启动当前电路；点击 **Logisim 注入 ROM** 选择一份 `.asm` 文件，即可自动汇编并注入电路。
+- **辅助工具**：在侧边栏 **更多工具...** 中可使用 **生成 Logisim ROM 文件** 和 **Logisim 日志转 CSV**。
+- **P3 自动对拍**：在 P3 项目中直接点击侧边栏 **启动持续测试**（或右上角火箭图标），插件会自动向你的 CPU 注入测试程序、施加一次复位并比对写回记录。要求电路使用课程标准的单个 32 位 ROM 与 trace 输出接口。
+
+### P4–P7（Verilog CPU）：手动仿真、自动持续测试与失败排查
+
+#### 1. 手动跑自己的 ASM 仿真 / 看波形
+
+打开 CPU 的任意 Verilog 源码，点击编辑器右上角的 **运行按钮** 或 **波形按钮**，按弹窗选择一份 `.asm` 文件：
+- 插件会自动汇编该程序并准备好机器码（`P6`/`P7` 的 `$readmemh` 已包含在模板中，`P4`/`P5` 沿用课程 CPU 内部 IM 读取 `code.txt` 的约定）。
+- 如果尚未创建手动 testbench，插件会自动在 `.co/tb/` 生成带时钟、复位和存储器接线的 CPU 模板并直接运行仿真；如果你已有自建 testbench，则直接运行它。
+
+#### 2. 自动持续测试（推荐日常验证）
+
+点击侧边栏 **启动持续测试**（或编辑器右上角的 **火箭图标**；测试进行中该按钮会切换为 **停止持续测试**）：
+- 插件自动按当前 Profile 的最强策略持续生成随机与定向测试点（P7 会覆盖 CP0、异常、外部中断与 Timer），并在后台并发运行对拍。
+- 发现**首个常规测试点失败或出错**时自动停止，完整保留该用例的汇编、机器码、写回日志和复现信息，方便你立即排查。
+- 如果你想重点测某几条指令，可在设置中填写 `co.test.instructions`（留空则覆盖该阶段全部课程指令）；想调整同时运行的测试数量，可调整 `co.test.concurrency`（默认 `4`，范围 `1–8`，设为 `1` 为串行）。
+- 注意：课程 CPU 测试中的数据存储器从全零开始，非零 `.data` 初值会被拒绝，需用 `sw`/`sh`/`sb` 指令初始化。
+
+#### 3. 用自己的汇编文件或目录批量测试 CPU
+
+点击侧边栏 **测试用户汇编文件 / 目录**（或命令面板运行 **`CO: 测试用户汇编文件 / 目录`**），选择单个 `.asm`/`.s`/`.mips` 文件，或一个目录（按文件名顺序测试目录直属汇编文件）：
+- 插件会自动执行对拍并接入与持续测试相同的失败报告与历史记录。
+- 测试程序末尾需要包含标准停机自环及随后的延迟槽 `nop`（`P3`/`P4` 不启用延迟槽，`P5`–`P7` 按课程启用）。
+
+#### 4. 测试失败后怎么排查（4 步闭环）
+
+遇到失败时，不需要自己翻一堆临时文件，按页面上的引导操作即可：
+
+1. **定位失败**：在持续测试报告或侧边栏 **测试历史 / 失败用例** 中点击 **定位失败**，查看首个差异的 PC、期望值与实际值（P7 定向检查会一并展示对应场景与范围说明）。
+2. **对照证据**：
+   - 点击 **定位差异指令**，直接跳到保存的测试汇编对应行。
+   - 点击 **对比写回记录**，打开事件对照页——自动对齐参考与 CPU 的写回事件，忽略时间戳、格式差异和 `WARNING` 等非写回行，高亮首个差异并支持上/下差异跳转；点击任意 PC 可跳回汇编，需要时也可按真实行号打开原始日志。
+3. **修改并一键复验**：修改并保存你的 CPU 源码，回到排查页点击 **重跑此用例**。插件会复用原测试程序与输入重新验证（新结果另存一条记录，保留原始失败现场）。
+4. **看波形查内部信号**（P4–P7）：点击 **重跑并看波形**，自动用该用例的课程测试环境生成并打开 VCD 波形；波形标尺和 Trace 面板会叠加写回事件，点击即可跳到对应时刻。之后随时可以从测试历史重新打开保存的波形。
+
+> 所有测试报告、写回对照、源码和波形默认在当前编辑器组以标签页打开，避免自动拆出过多分栏；若已经开了多个分栏，可在排查页点击 **合并编辑器组** 一键收拢。
+
+---
+
+## 内置实用工具
+
+### 内置波形查看器（`.vcd`）
+
+点击 **仿真并查看波形** 即可自动生成并打开波形，也可以在资源管理器中直接打开或右键任意仿真器生成的 `.vcd` 文件。
+
+- **免配置全信号记录**：无需手写 `$dumpfile`，自动记录全部信号；像 GRF 这样不超过 64 字的小存储器会逐个寄存器记录，并在旁标注 `$sp`、`$ra` 等别名（IM/DM 等大存储器不记录，看 Trace 即可）。
+- **直观波形与 Trace 联动**：
+  - `0`/`1`/`x`/`z` 四态清晰区分（`x` 红色块、`z` 黄色中线，含未知位的总线显示 `X`）。
+  - 游标处数值直接列在信号名旁；单击放置游标默认吸附附近跳变，按住 `Alt` 可取消吸附。
+  - `D_ins`、`IR_E`、`i_inst_rdata` 等指令信号默认反汇编为 MIPS 指令，也支持切换十六进制、二进制、有符号/无符号十进制和 ASCII。
+  - testbench 通过 `$display` 打印的 GRF/DM 写入会显示在 Trace 面板与标尺上，点击即可跳到对应时刻并选中寄存器行。
+  - **双击信号名**直接跳转回对应的 Verilog 源码声明；添加的信号列表、分组、进制和视图状态会在重跑后自动保留。
+- **常用操作与快捷键**（在波形页按 `F1` 可随时查看完整帮助）：
+
+| 操作 | 快捷键 / 鼠标 |
 |---|---|
-| P3–P7 测试 CPU | **启动持续测试**；首个常规点失败或错误会停止，并保留可复现用例 |
-| 停止或查看测试结果 | **停止持续测试**、**测试历史 / 失败用例** |
-| P2 运行 MIPS 程序 | 在 MIPS 文件的“操作”中运行内置 ASM；需要逐条检查时打开 MARS 调试工作台 |
-| P1 / P4–P7 检查或运行 Verilog | 保存 `.v` 文件触发默认检查；点击编辑器右上角的运行按钮或在侧边栏运行仿真 |
-| 在 VS Code 里看波形 | 编辑器右上角的波形按钮或侧边栏 **仿真并查看波形**；也可直接打开任意 `.vcd` 文件 |
-| P0 / P3 打开电路、生成或注入 ROM | 打开 `.circ` 文件后使用“操作”区 |
-| VCD、Hazard、日志转 CSV 等低频功能 | **`CO: 更多工具`** |
+| 添加信号 | 左侧信号树搜索后双击、`+` 按钮或拖入（支持整组添加模块/存储器） |
+| 缩放 / 框选放大 | `Ctrl` + 滚轮 / 鼠标拖拽框选区间 |
+| 左右平移 | `Shift` + 滚轮 / 鼠标中键拖拽 / 底部缩略条 |
+| 跳到上一次 / 下一次跳变 | `←` / `→` |
+| 按时钟周期步进 | `Shift` + `←` / `→` |
+| 添加标记测量 Δt 与周期数 | `M`（适合核对 MDU busy、握手延迟） |
+| 跳转到指定时间或周期 | `Ctrl+G`（macOS：`Cmd+G`） |
+| 全选信号行 / 快捷键帮助 | `Ctrl+A`（macOS：`Cmd+A`） / `F1` |
 
-P3 自动测试需要 Logisim 和 Java；P4–P7 自动测试不需要 MARS 或 ISE。
+### 流水线冲突分析（P5–P7）
 
-### 测试失败后怎么排查
+在 P5–P7 项目的侧边栏点击 **分析流水线冲突**（或运行 **`CO: 分析流水线冲突`**），选择待分析文件即可，无需安装 Hazard-Calculator、Java 或 Python。
 
-1. 在持续测试页或测试历史点击 **定位失败**，查看首个差异的 PC、期望值与实际值。
-2. 点击 **定位差异指令** 跳到保存的测试汇编，或 **对比写回记录** 打开事件对照页：自动聚焦首个差异，并排展示 PC、写入目标和两侧值，忽略时间戳、排版和 WARNING 等非写回日志。可跳转上个 / 下个差异、查看前后记录，点击 PC 定位汇编；原始日志仍可按行打开。P7 定向检查会显示对应场景及范围说明。
-3. 修改并保存 CPU 源码，点击 **重跑此用例**。程序与测试输入保持不变，新结果另存为一条记录，原始失败仍可查看。
-4. P4–P7 需要查看内部信号时，点击 **重跑并看波形**，自动使用该用例的课程测试环境生成 VCD。波形中的写回事件可点击定位时刻；以后从历史页可以再次打开保存的波形。
-
-重跑可在进度通知中取消。测试未完成、未覆盖与 CPU 结果不符分别展示；没有成对写回或源码映射时，页面会说明缺失的证据。流水线冲突分析位于更多排查工具中，只在适用的程序上提供。旧版缺少完整快照的用例仍可查看，重新启动持续测试可生成完整的新记录。
-
-测试、排查、写回对照和波形默认作为当前编辑器组的标签页打开，源码定位优先切回已打开的文件。已有多个分栏时，可在排查页点击 **合并编辑器组** 收拢成标签页。
-
-### 交互式 MIPS 调试
-
-打开 ASM 文件后，点击编辑器标题栏的调试图标，或运行 **`CO: 打开 MARS 调试工作台`**；也可从 **`CO: 更多工具` → `MARS 调试工作台`** 进入。工作台默认跟随当前 Profile，可切换到普通 MARS 或 P3–P7 课程模式。点击 **汇编** 后，可以在指令列表设断点、单步或运行，再查看寄存器、内存、符号、控制台和系统服务参考；汇编后的 text、ktext、data 或 kdata 段也可导出为 HexText。
-
-普通 MARS 模式按 `$v0` 执行内置 syscall 服务，等待输入时可在控制台提交文本或 EOF。P3–P6 课程模式不会调用普通 MARS 服务；P7 的 `syscall` 会产生 ExcCode=8 并跳转到 `0x4180`，由课程内核处理。工作台显示指令的架构状态，不模拟 Timer 周期或外部中断，也不支持反向单步或直接编辑机器状态。
-
-P1 在模块文件中点击运行时，如果工作区里还没有 `<模块>_tb`，插件会在 `.co/tb/<模块>_tb.v` 生成激励模板并打开，本次不仿真；在“在此编写激励”处写好输入后再次点击运行（在模块文件或 testbench 中均可），`$monitor` 的输出会显示在“输出”面板，并保存到 `.co/out/<模块>_tb.sim.out`。右键菜单的“生成 Testbench”同样写入 `.co/tb`；插件不会覆盖 `.co/tb` 中已有的文件。
-
-### 内置波形查看器
-
-**仿真并查看波形** 用随包 Icarus 运行与“运行仿真”相同的 testbench，并自动记录全部信号，无需在 testbench 里手写 `$dumpfile`。GRF 这类不超过 64 个字的存储器会逐个字记录，寄存器行旁边显示 `$sp`、`$ra` 等别名；IM/DM 这类大存储器不记录，写入情况看 trace。
-
-查看器以编辑器页签打开，左侧可搜索信号树（双击、`+` 或拖入即可添加，模块和存储器可整组添加），右侧用画布绘制波形：
-
-- 0/1/x/z 四态分开绘制：x 为红色块，z 为黄色中线，部分位未知的总线值显示为 `X`
-- 游标所在时刻的值直接列在信号名旁；单击放置游标会吸附到附近的跳变，按住 Alt 可取消吸附
-- `Ctrl` + 滚轮以指针为中心缩放，拖动框选区间放大，`Shift` + 滚轮或中键拖动平移，底部缩略条显示全程和当前视窗
-- `←`/`→` 跳到所选信号的上一次/下一次跳变，`Shift` + `←`/`→` 按时钟周期步进；标尺上会标出周期序号
-- `M` 添加标记，工具栏和标尺显示游标到标记的 Δt 与周期数，适合核对 MDU busy、握手延迟等
-- 显示进制可选十六进制、二进制、无符号/有符号十进制、ASCII 和 MIPS 指令；`D_ins`、`IR_E`、`i_inst_rdata` 等指令信号默认显示为汇编
-- testbench 用 `$display` 打印的 GRF/DM 写入会出现在 Trace 页和标尺上，点击即跳到对应时刻并选中寄存器行
-- 双击信号名跳转到 Verilog 声明；信号列表、分组、进制与视图会在重新仿真或重新打开后保留
-
-## 插件如何工作
-
-插件把“编辑体验”和“课程工具链”分开处理。MIPS、Verilog 与 Logisim 文件先获得高亮、诊断、导航和格式化；涉及课程执行时，再根据 Profile 选择对应的运行流程。
-
-P3–P7 的自动测试链路如下：
-
-```text
-内置测试生成器
-  → 内置 TypeScript 汇编器
-  → 内置课程 oracle
-  → Logisim（P3）或随包 Icarus（P4–P7）运行你的 CPU
-  → 比较课程可观察写事件，生成报告和可复现用例
-```
-
-默认引擎边界如下：
-
-| 场景 | 默认实现 |
-|---|---|
-| P3–P7 随机测试 | 内置 TypeScript 汇编器和课程执行器 |
-| 用户 ASM 测试、ROM/机器码准备、课程文本段导出 | 按 ASM 工作区的自定义指令自动选择参考引擎 |
-| P2 汇编；任意 Profile（含未配置）的普通 MIPS 运行、标准输入和终端交互 | 内置 TypeScript MARS，共用汇编器和 Worker |
-| P3 电路运行与对拍 | Logisim + Java |
-| P1、P4–P7 Verilog 检查与仿真 | 随包 Icarus + VVP |
-| 波形查看 | 内置查看器（任意仿真器生成的 VCD） |
-
-标准 ASM 默认使用内置 TypeScript 引擎，无需外部 MARS 或 Java。普通控制台使用 MARS Default 内存布局，支持宏、`.eqv`、有界 `.include`、数据与 kdata 段、整数与浮点指令、普通 CP0、标准输入输出、堆分配和文件读写；“在终端运行”使用 VS Code 伪终端，支持输入、EOF 和 Ctrl+C。内置执行在惰性启动的 Worker 中进行，带指令预算、超时、取消和输出大小限制。失败的机器码导出保留已有文件。
-
-课程 CPU 模式与普通控制台模式共享核心，但使用独立的语义策略。**P7 的 `syscall` 只产生 ExcCode=8 异常并从 `0x4180` 进入内核，不执行任何打印或输入服务**，符合 tutorial P7-2-6；普通 MARS 运行命令才按 `$v0` 分派服务。P3–P7 的 CPU 测试和导出继续采用课程地址布局、延迟槽、CP0、Timer 和外部中断契约。CPU 测试中的数据存储器从全零开始，非零 `.data` 初值仍会被拒绝，需用 store 初始化。
-
-插件按 ASM 所属工作区的 `.co/custom-instructions/` 选择运行方式。有 JS/TS 定义时使用内置引擎，只存在 `.class` 时使用 `co.toolchain.mars` 指定的魔改 Mars，目录无定义时使用标准内置指令集。Java 命令通过 `co.toolchain.java` 配置。未知指令、缺少 JAR、JAR 不兼容或定义加载失败时会给出相应诊断。终端遇到当前 Profile 下声明的课程专用 JS/TS 指令时会按课程语义运行并输出写回记录。
-
-使用 **CO: 测试用户汇编文件或目录** 可以对拍单个 ASM，或按文件名顺序测试目录直属的 `.asm`、`.s`、`.mips` 文件。选择待测 CPU 工程与汇编输入后，插件自动选定参考引擎并显示当前执行阶段。测试程序须包含标准停机自环及随后的 `nop`。每个测试点的汇编和参考执行使用同一份 JS/TS 定义或 JAR/class 快照，并保存实际引擎、源码、机器码和写回记录。重跑会核实原参考版本。P3、P4 不启用延迟槽，P5–P7 按课程启用。
-
-JS/TS 自定义指令可直接参与内置汇编、运行、导出及随机对拍，无需 Java、Node 或 tsc 的额外安装。运行 **CO: 创建 JS/TS 自定义指令** 可生成示例和类型提示；定义放在 `.co/custom-instructions`，详见[自定义指令指南](docs/custom-instructions.md)。随机生成使用定义中的 `generation` 配方，可选 `timing` 提供冒险信息。P7 的 Timer、MMIO、异常和中断黑盒检查保留原有私有 Testbench/probe 路径，不把 Mars 的每指令时间当作 RTL 时钟。桌面 MARS 工具窗口和 MIDI 服务不在插件控制台接口中；不支持的服务会返回明确诊断。
-
-“启动持续测试”固定采用当前 Profile 的强测试策略，而不是让用户选择生成器、批量大小或对拍后端。`co.test.instructions` 是唯一的测试侧重点设置：留空会覆盖该阶段完整课程指令集，填写真实指令可让生成器优先覆盖它们。P7 还会覆盖 CP0、异常、外部中断和 Timer；对拍关注课程定义的可观察行为，不把某一种流水线周期数当作正确性的唯一标准。
-
-`co.test.concurrency` 控制同时执行的测试点上限，默认 **4**，可设 **1–8**；设为 **1** 即串行模式，修改后下次启动测试生效。并发可让多个 CPU 仿真进程重叠执行，也会增加 CPU 和内存占用；资源紧张时调低。每点测试强度保持不变，基础 GPR 检查完成后才执行常规测试，P7 特殊压力点等待全部常规点通过后再开始。发现首个常规点失败或错误时停止派发并取消其余运行中的测试。在途进程退出后清理未完成用例，保留已完成的结果。特殊压力点的结果单独保存，课程统计和停止条件只计常规点。报告显示并发上限及当前运行点数，测试点编号不受完成顺序影响。
-
-串行/并发的资源复用策略、实测结果和复现命令见 [自动测试并发设计与实测](docs/automatic-test-concurrency.md)。
-
-## 功能一览
-
-| 范围 | 提供的能力 |
-|---|---|
-| MIPS（`.asm` / `.s` / `.mips`） | 高亮、补全、悬浮、定义/引用跳转、诊断、格式化、重命名、交互调试、MARS trace 解析与对比 |
-| Verilog（`.v` / `.vh`） | 高亮、模块/信号大纲、跨文件导航、课程 Lint、隐式连线/位宽/连接诊断、格式化、信号连线视图、随包 Icarus 检查与仿真 |
-| 波形（`.vcd`） | 内置查看器：四态波形、游标取值、缩放导航、周期计数、标记测量、多进制与 MIPS 反汇编、GRF 逐寄存器、trace 联动、跳转源码 |
-| SystemVerilog（`.sv` / `.svh`） | 仅词法高亮；不进入 Verilog LSP、编译器检查或仿真 |
-| Logisim（`.circ`） | 电路与组件大纲、标签诊断、打开电路、ROM 生成/注入、日志转 CSV，以及 P3 trace 对拍 |
-| P5–P7 | 内置流水线冲突分析：转发/阻塞覆盖、有效率、类别评分与可筛选事件报告 |
+- **支持格式**：`.asm` / `.s` / `.mips`、逐行十六进制机器码、Logisim v2 raw 和 COE。
+- **报告内容**：展示转发与阻塞覆盖率、转发有效率、课程参考分和各类别缺口，可按类型、有效性、指令、寄存器或 PC 筛选事件；历史报告保存在 `.co/hazard/`，可随时通过 **`CO: 打开冲突报告`** 重开。
+- 默认最多模拟 `100000` 步（可在进度通知中取消）；P7 沿用 P6 覆盖表，周期数为课程参考流水线模型估算值，不代表你实际 CPU 的仿真周期。
 
 ### Verilog 格式化
 
-打开已保存的 `.v` / `.vh` 文件，在命令面板运行 **格式化文档**；只整理局部代码时选中内容并运行 **格式化选定内容**。有多个格式化扩展时，通过“格式化文档的方式…”选择 **BUAA CO Toolkit**。无需安装外部格式化工具。
+在已保存的 `.v` / `.vh` 文件中运行命令面板 **格式化文档**，或选中代码运行 **格式化选定内容**（如有多个格式化插件，选择 **格式化文档的方式…** → **BUAA CO Toolkit**）。无需额外安装工具，缩进自动遵循编辑器的 `editor.tabSize` / `editor.insertSpaces`。
 
-格式化采用统一 Verilog 风格：模块与实例列表缩进一级，闭括号对齐声明，范围写作 `[31:0]`，实例名和端口括号之间留空格；赋值续行对齐右值，并对参数、模块端口与多行三元链进行分组对齐。保留已有换行和空行，缩进继承编辑器的 `editor.tabSize` / `editor.insertSpaces`。旧 `co.verilog.format.*` 配置已移除，不再影响结果，可从工作区设置中删除。
-
-需要保存时自动格式化，可在自己的 VS Code 设置中添加：
+如需保存时自动格式化，在你的 VS Code `settings.json` 中加入：
 
 ```json
 {
@@ -163,7 +194,7 @@ JS/TS 自定义指令可直接参与内置汇编、运行、导出及随机对�
 }
 ```
 
-字符串、数字、注释正文及宏续行保持原样；不会为了整理排版修改表达式或增删 `begin/end`。需要保留手工排版的真值表等代码时，使用独占行标记：
+对于需要保持手工对齐的真值表等片段，可用独占行注释临时关闭格式化：
 
 ```verilog
 // co-format: off
@@ -171,75 +202,90 @@ assign y = sel ? a : b;
 // co-format: on
 ```
 
-关闭区域连同标记行保持原样，缺少 `on` 时保护到文件末尾。选区按相交的完整行处理，结束位置在下一行行首时不包含该行；不会顺带重排整个模块或清理选区外的文件末尾。未完成的语法或无法确定的宏结构会保守保留，不尝试修复源码。不提供 SystemVerilog 或按键触发格式化，也不强制将长行折行。
+### 自定义指令支持（课上 / 课下加指令）
 
-### 流水线冲突分析
+需要为加指令练习或课上测试扩展新指令时，插件支持两种方式，并按当前 ASM 工作区的 `.co/custom-instructions/` 目录自动选择：
 
-在 P5–P7 项目的侧边栏点击 **分析流水线冲突**，通过系统文件对话框选择汇编或机器码；也可运行 **`CO: 分析流水线冲突`** 或从 **`CO: 更多工具`** 进入。支持 `.asm` / `.s` / `.mips`、逐行十六进制机器码、Logisim v2 raw 和 COE。汇编由插件内置引擎处理，无需安装 Hazard-Calculator、Java 或 Python；汇编失败会直接提示原因。
+1. **推荐：JS/TS 自定义指令**（无需安装 Java、Node 或 `tsc`）
+   - 运行命令 **`CO: 创建 JS/TS 自定义指令`** 生成示例脚本和本地类型提示。
+   - 一份定义即可同时用于编辑器高亮/悬浮提示、内置运行、导出机器码和自动随机对拍。详细语法与示例见 [自定义指令指南](https://github.com/stone926/BUAA-CO-Toolkit/blob/main/guides/custom-instructions.md)。
+2. **兼容：魔改 MARS `.class` 指令**
+   - 如果你已有课程魔改 MARS 和编译好的 `.class` 指令文件，把 `.class` 放入 `.co/custom-instructions/` 并在设置中指定 `co.toolchain.mars`（以及必要时的 `co.toolchain.java`），即可继续用于运行、导出和用户汇编测试。
 
-报告展示转发与阻塞覆盖率、转发有效率、课程参考分和类别缺口，可按类型、有效性、指令、寄存器或 PC 筛选事件。页面上可以重新分析、打开输入或查看 JSON；历史报告用 **`CO: 打开冲突报告`** 重开。报告保存在 `.co/hazard/`，不同输入分别保留，同一输入重新分析会更新其报告。
-
-分析默认最多执行 100000 步，可以在进度通知中取消。达到上限或遇到未定义行为时，报告明确标出部分结果。P7 使用 P6 的覆盖表；周期数是课程参考流水线模型的估算，不是实际 CPU 的测量结果。旧外部工具的 JSON 请使用原始程序重新生成。
+---
 
 ## 常用设置与生成文件
 
-除工具路径外，大多数项目只需要下面几项设置：
+### 常用设置
 
-| 设置 | 用途 |
+大多数项目保持默认即可，需要微调时在 VS Code 设置中搜索对应键名：
+
+| 设置项 | 默认值 | 说明 |
+|---|---|---|
+| `co.project.profile` | `auto` | 工作区默认课程阶段（`auto` 或 `P0`–`P7`） |
+| `co.project.overrides` | `{}` | 按子项目保存专属 `profile`、`topModule`、`testbench` 等（侧边栏选 Profile 时自动维护） |
+| `co.test.instructions` | `""` | 自动测试重点覆盖的真实指令（逗号或空格分隔；留空为该阶段完整指令集） |
+| `co.test.concurrency` | `4` | 持续测试并发上限（`1–8`；设为 `1` 为串行，资源紧张时可调低，下次测试生效） |
+| `co.verilog.syntax.external.mode` | `onSave` | 内置 Icarus 语法检查触发时机：`onSave`（保存时）/ `commandOnly` / `off` |
+| `co.verilog.projects` | `{}` | 多工程存在同名模块且自动推断不明确时，显式划分独立 Verilog 工程源集合 |
+| `co.toolchain.logisim` / `co.toolchain.java` / `co.toolchain.mars` | `""` / `"java"` / `""` | 外部工具路径（分别用于 P0/P3 Logisim、Java、魔改 MARS） |
+| `co.project.topModule` / `testbench` / `machineCode` / `simTime` | 按阶段默认 | 仅用于非标准工程的**手动仿真**高级覆盖；不影响自动测试 |
+
+### `.co/` 目录说明与 `.gitignore` 建议
+
+插件会在工作区根目录下创建 `.co/` 存放工作产物：
+
+| 目录 | 存放内容 |
 |---|---|
-| `co.project.profile` | 工作区默认课程阶段；默认 `auto` |
-| `co.project.overrides` | 按项目目录或独立源文件保存 Profile、顶层模块和 testbench 等专属设置 |
-| `co.test.instructions` | 自动测试要重点覆盖的真实指令；留空使用默认全集 |
-| `co.test.concurrency` | 自动测试并发上限，默认 4，范围 1–8；1 为串行 |
-| `co.verilog.syntax.external.mode` | 内置 Icarus 检查的触发时机；默认保存时检查 |
-| `co.project.topModule`、`co.project.testbench`、`co.project.machineCode`、`co.project.simTime` | 非标准工程或手动仿真的高级覆盖项；自动测试不读取这些手动参数 |
+| `.co/tb/` | 插件为你生成的手动 testbench 模板（仅首次创建，之后由你编辑，插件永不覆盖） |
+| `.co/cases/<caseId>/` | 测试用例现场（测试程序、机器码、写回日志与复现清单；工作区保留最新 10 个通过用例，以及全部失败/错误用例） |
+| `.co/out/` | 手动仿真的日志输出与摘要 |
+| `.co/wave/` | 「仿真并查看波形」生成的 `.vcd` 与配对 `.sim.out` |
+| `.co/iverilog/`、`.co/logisim/`、`.co/hazard/` | 仿真缓存、电路临时文件与冲突分析报告 |
+| `.co/custom-instructions/` | 工作区自定义指令脚本或 `.class`（按需创建） |
 
-插件会在工作区的 `.co/` 下保存生成物：
+除 `.co/tb/`（和你需要版本管理的 `.co/custom-instructions/`）外，其余均为本地生成产物。建议在项目的 `.gitignore` 中添加：
 
-| 位置 | 内容 |
-|---|---|
-| `.co/tb/` | 你的 testbench：插件只在缺失时生成一次激励模板，之后由你编辑，插件不会覆盖 |
-| `.co/cases/<caseId>/` | 测试程序、机器码、参考与 CPU 写回记录、复现清单。整个工作区合计保留最新 10 个通过用例，以及全部失败和错误用例 |
-| `.co/out/` | 手动运行或批量运行的输出与摘要 |
-| `.co/wave/` | “仿真并查看波形”生成的 `<testbench>.vcd` 与配对的 `<testbench>.sim.out` |
-| `.co/iverilog/`、`.co/logisim/`、`.co/hazard/` | 仿真、电路与冲突分析的工作文件 |
-
-没有 `.include` 的自动测试只保存一份 `program.asm`。写回记录可直接打开，大型程序映像和参考事件记录以 gzip 无损保存，历史页会自动读取。Icarus 在并发测试点之间共享编译结果，每次仿真在系统临时目录运行，结束后回收工作文件。DUT 故障用例另存排查所需的私有 testbench 或已注入 ROM 的 Logisim 电路。
-
-Testbench 只有三种来源：自动测试在 `.co/iverilog/` 使用私有内部 TB；插件面向用户生成的 TB 统一放在 `.co/tb/`，需要你编写输入和激励；你自己创建的 `*_tb.v`、`*_testbench.v`、`tb.v` 或 `testbench.v` 文件也可直接运行，插件不会管理或改写它们。普通模块手动仿真缺少 TB 时会创建并打开激励模板，填写后再次运行。
-
-P4–P7 的 CPU 顶层模板保留课程时钟、复位和存储器接线。点击运行或“仿真并查看波形”后直接选择 ASM，插件按该 ASM 工作区的自定义指令自动准备机器码。缺少 CPU TB 时，插件生成模板后继续仿真。取消选择会停止本次操作。P6/P7 的 `$readmemh` 已包含在模板中，P4/P5 沿用课程 CPU 内部 IM 读取 `code.txt` 的约定。已有用户 TB 保持原样，普通模块和自建 TB 直接运行。
-
-除 `.co/tb/` 外，这些文件都是本地工作产物，不是学生源代码；建议在自己的课程项目的 `.gitignore` 中写入 `.co/*` 和 `!.co/tb/`，忽略生成物但保留 testbench。
-
-## 兼容性与边界
-
-- Verilog 语法检查、手动仿真、自动测试和波形统一使用随包 Icarus。
-- Linux 内置 Icarus 保留文本 trace、`$readmemh` 和基础 VCD，不提供 FST / LXT / LXT2 压缩波形或 readline 行编辑。
-- 插件不覆盖 Xilinx vendor IP、综合、实现、时序仿真或 bitstream 工作流；这些请在相应 Xilinx 工具中完成。
-- P3 trace 对拍要求课程标准的单个 32 位 ROM 和 trace 接口；无法可靠识别时，插件会给出缺失或冲突端口的诊断。
-- 随机和定向测试能有效发现很多问题，但“通过”不等于所有场景都正确；课程最终结果仍以课程测评环境为准。
-
-## 开发与维护
-
-维护者可从仓库根目录运行：
-
-```powershell
-npm ci
-npm run compile
-npm test
-npm run check:generated
-npm run package:vsix
+```gitignore
+.co/*
+!.co/tb/
+!.co/custom-instructions/
 ```
 
-`npm run package:vsix` 默认生成 Windows x64 包。其他平台在对应系统上运行 `node scripts/package-vsix.mjs --target <target> --out dist/<name>.vsix`；支持上表的五个 target，统一按目标裁剪运行时，macOS / Linux 在原生系统打包以保留可执行权限。
+---
 
-`Extension platforms` CI 在 PR、主分支提交和手动触发时验证五个平台的最终 VSIX：检查包内容与 Icarus，再启动真实 VS Code 稳定版，验证扩展激活、LSP 保存诊断与修复、仿真命令和一个固定 P4 课程用例的 Worker / 对拍报告。发布复用同一验证步骤；全量单元测试仍由原有 CI 执行。维护者无需准备其他系统的电脑。
+## 常见问题与使用边界
 
-本地可在对应平台解包 VSIX 后运行 `npm run verify:extension-host -- <解包后的 extension 目录>`；无显示器的 Linux 使用 `xvfb-run -a npm run verify:extension-host -- <目录>`。VS Code 自动下载至 `.vscode-test/`，测试工作区和日志保留在 `.vscode-test/extension-host-smoke/`；排查指定版本时可设置 `CO_VSCODE_VERSION`。
+- **为什么侧边栏「操作」里没有出现仿真或测试按钮？**
+  请先打开目标项目中的一个 `.v`、`.asm` 或 `.circ` 文件，并确认侧边栏 **项目 → Profile** 已正确识别或手动选定为对应阶段（如 P4–P7）。
+- **同一个工作区放了 P4 和 P5，打开模块时报错“重复定义”怎么办？**
+  插件默认会按目录和模块依赖自动区分独立工程；若目录结构较复杂，点击重复定义诊断上的**快速修复**（自动分析并配置独立工程），或在设置中手动配置 `co.verilog.projects` 即可。
+- **为什么 P7 下 `syscall` 没有像 P2 那样打印输出？**
+  按课程规范，P7 CPU 的 `syscall` 只触发 `ExcCode=8` 异常并跳转到 `0x4180` 由内核处理；只有普通 MARS 模式（例如 P2 运行或工作台切到普通 MARS 模式）才会按 `$v0` 执行打印/输入服务。
+- **SystemVerilog（`.sv` / `.svh`）支持哪些功能？**
+  目前仅提供语法高亮，不参与 Verilog LSP 检查、格式化或仿真。
+- **插件是否支持 Xilinx IP、综合或生成 bitstream？**
+  不支持。本插件聚焦课程日常编写、仿真与对拍；综合、实现、时序仿真和上板请在对应 Xilinx 工具中完成。
+- **自动测试全部通过，就代表评测一定满分吗？**
+  随机与定向测试能尽早暴露绝大多数问题，但“通过”不代表穷尽所有边界情况，最终成绩仍以课程评测环境为准。
+- **Linux 内置 Icarus 的波形限制？**
+  Linux 随包 Icarus 保留文本 trace、`$readmemh` 和标准 VCD，不提供 FST / LXT / LXT2 压缩波形。
 
-Linux 二进制由手动触发的 `Build bundled Linux Icarus` workflow 在两个原生架构的 Ubuntu 22.04 容器中生成；下载 tar artifact 后，将完整安装目录放入 `vendor/iverilog/<target>/` 并提交。构建配方 `vendor/iverilog/build-linux.sh` 随 VSIX 分发；日常发布使用仓库内固定产物，无需重新编译 Icarus。
+---
 
-发布使用 `npm run publish -- patch`（也可替换为 `minor`、`major` 或显式版本号），release matrix 从五个平台的最终 VSIX 解包运行 smoke。完整架构、模块边界和验证说明见[架构索引](https://github.com/stone926/BUAA-CO-Toolkit/blob/main/docs/INDEX.md)；变更记录见 [CHANGELOG](https://github.com/stone926/BUAA-CO-Toolkit/blob/main/CHANGELOG.md)。随包 Icarus 的许可证、校验信息和对应源码说明见 [Windows x64](https://github.com/stone926/BUAA-CO-Toolkit/blob/main/vendor/iverilog/win32-x64/THIRD_PARTY_NOTICES.md)、[macOS Apple Silicon](https://github.com/stone926/BUAA-CO-Toolkit/blob/main/vendor/iverilog/darwin-arm64/THIRD_PARTY_NOTICES.md)、[macOS Intel](https://github.com/stone926/BUAA-CO-Toolkit/blob/main/vendor/iverilog/darwin-x64/THIRD_PARTY_NOTICES.md)、[Linux x64](https://github.com/stone926/BUAA-CO-Toolkit/blob/main/vendor/iverilog/linux-x64/THIRD_PARTY_NOTICES.md) 和 [Linux ARM64](https://github.com/stone926/BUAA-CO-Toolkit/blob/main/vendor/iverilog/linux-arm64/THIRD_PARTY_NOTICES.md)。
+## 反馈与开发维护
 
-遇到问题或希望补充课程场景，请到 [GitHub Issues](https://github.com/stone926/BUAA-CO-Toolkit/issues) 反馈。
+遇到 Bug、误报或希望补充新的课程场景，欢迎在 [GitHub Issues](https://github.com/stone926/BUAA-CO-Toolkit/issues) 提交反馈。
+
+- 历史版本变更见 [CHANGELOG.md](https://github.com/stone926/BUAA-CO-Toolkit/blob/main/CHANGELOG.md)。
+- 如果你希望参与开发、从源码构建或打包 VSIX，请阅读 [开发、打包与发布指南](https://github.com/stone926/BUAA-CO-Toolkit/blob/main/docs/development.md) 与 [项目架构索引](https://github.com/stone926/BUAA-CO-Toolkit/blob/main/docs/INDEX.md)。
+
+---
+
+## 许可
+
+本扩展自有代码采用 [MIT License](https://github.com/stone926/BUAA-CO-Toolkit/blob/main/LICENSE)。该许可**不覆盖** `vendor/iverilog/` 下随包分发的 Icarus Verilog 运行时及其他第三方组件，它们保留各自的上游许可。完整声明见 [THIRD_PARTY_NOTICES.md](https://github.com/stone926/BUAA-CO-Toolkit/blob/main/THIRD_PARTY_NOTICES.md)。
+
+Icarus Verilog 13.0 的 GPL 覆盖部件按 GPLv3 再分发；上游还包含 LGPL-2.1-or-later 部件，仍按 LGPL-2.1-or-later 分发。许可正文随 VSIX 提供，位于 `vendor/iverilog/GPL-3.0.txt`、`vendor/iverilog/LGPL-2.1.txt` 及各平台的 `licenses/`。
+
+当前版本 v1.6.4 的对应源码、校验和与仓库源码快照见 [v1.6.4 GitHub Release](https://github.com/stone926/BUAA-CO-Toolkit/releases/tag/v1.6.4)。其他版本请选择与扩展版本号相同的 Release。各平台第三方声明：[Windows x64](https://github.com/stone926/BUAA-CO-Toolkit/blob/main/vendor/iverilog/win32-x64/THIRD_PARTY_NOTICES.md) · [macOS Apple Silicon](https://github.com/stone926/BUAA-CO-Toolkit/blob/main/vendor/iverilog/darwin-arm64/THIRD_PARTY_NOTICES.md) · [macOS Intel](https://github.com/stone926/BUAA-CO-Toolkit/blob/main/vendor/iverilog/darwin-x64/THIRD_PARTY_NOTICES.md) · [Linux x64](https://github.com/stone926/BUAA-CO-Toolkit/blob/main/vendor/iverilog/linux-x64/THIRD_PARTY_NOTICES.md) · [Linux ARM64](https://github.com/stone926/BUAA-CO-Toolkit/blob/main/vendor/iverilog/linux-arm64/THIRD_PARTY_NOTICES.md)。

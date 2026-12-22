@@ -5,8 +5,8 @@ packages listed below. The six Icarus PE executables carry the manifest-only
 downstream modification documented below; the remaining files are copied from
 the listed packages. It is distributed with BUAA CO Toolkit for use by the
 extension's Verilog compiler and simulator integration. These components remain
-under their respective licenses; the repository's top-level license does not
-replace or restrict those licenses.
+under their respective licenses; the repository's MIT license covers the
+extension's own code and does not replace or restrict those licenses.
 
 The snapshot was assembled on 2026-08-30. Each exact MSYS2 source-only archive
 contains the corresponding upstream source, MSYS2 packaging recipe, and applied
@@ -19,6 +19,29 @@ BUAA CO Toolkit release that distributes this runtime attaches those seven verif
 source archives and a `SHA256SUMS` file alongside the VSIX, so corresponding source remains available
 from the [project release page](https://github.com/stone926/BUAA-CO-Toolkit/releases)
 without depending exclusively on the MSYS2 mirror.
+
+## Licensing and GPLv3 redistribution
+
+Icarus Verilog 13.0 is licensed under `GPL-2.0-or-later`, except where otherwise
+stated upstream; the upstream source also includes components under
+`LGPL-2.1-or-later` (the LGPL-2.1-or-later parts include the UDP primitives
+emitted by `tgt-vlog95/logic_lpm.c`; see `tgt-vvp/COPYING.lesser` in the v13_0
+source archive). The GPL-covered binaries are redistributed under GPL version 3,
+as permitted by their original license terms. The LGPL-covered components remain
+under LGPL-2.1-or-later; their complete corresponding source and build recipe
+are in the source archives and the release source snapshot described below.
+
+In addition to the seven MSYS2 source archives and `SHA256SUMS`, every
+corresponding GitHub Release attaches a
+`buaa-co-toolkit-<version>-source.tar.gz` snapshot of the tagged BUAA CO Toolkit
+repository. It contains the extension-side build and patch sources, including
+`vendor/iverilog/build-linux.sh`, `scripts/iverilog-utf8-codepage.manifest`,
+`scripts/patch-iverilog-utf8-manifests.ps1`, and this runtime's
+`UTF8_MANIFEST_PATCH.json`, together with the shared license texts and this
+notice.
+
+License texts: [GPL-2.0](licenses/iverilog-COPYING.txt),
+[GPL-3.0](../GPL-3.0.txt), and [LGPL-2.1](../LGPL-2.1.txt).
 
 ## Downstream Windows UTF-8 manifest modification
 
@@ -35,7 +58,9 @@ and recalculates the PE checksum after the resource update.
 The complete source for this modification is
 `scripts/iverilog-utf8-codepage.manifest` and
 `scripts/patch-iverilog-utf8-manifests.ps1` in the same tagged BUAA CO Toolkit
-repository. [`UTF8_MANIFEST_PATCH.json`](UTF8_MANIFEST_PATCH.json) records the
+repository, and in the `buaa-co-toolkit-<version>-source.tar.gz` snapshot
+attached to each corresponding release.
+[`UTF8_MANIFEST_PATCH.json`](UTF8_MANIFEST_PATCH.json) records the
 SHA-256 digests before and after the modification and the exact manifest-tool
 version used for the distributed files. The PowerShell script records the
 digest of every original MSYS2 executable, refuses unexpected input, applies
@@ -52,8 +77,10 @@ pwsh -File scripts/patch-iverilog-utf8-manifests.ps1
 ### Icarus Verilog 13.0
 
 - MSYS2 package: `mingw-w64-ucrt-x86_64-iverilog` `1~13.0-2`
-- License: GPL-2.0-or-later
-- Copyright: the Icarus Verilog contributors
+- License: GPL-2.0-or-later AND LGPL-2.1-or-later
+- Copyright: Copyright (c) 2000-2026 Stephen Williams (steve@icarus.com) and the
+  Icarus Verilog contributors; the LGPL-2.1-or-later UDP primitives are
+  Copyright (C) 2011-2016 Cary R. (cygcary@yahoo.com)
 - Included files: `bin/iverilog.exe`, `bin/iverilog-vpi.exe`, `bin/vvp.exe`,
   and the complete package `lib/ivl` runtime directory
 - Binary package: <https://mirror.msys2.org/mingw/ucrt64/mingw-w64-ucrt-x86_64-iverilog-1~13.0-2-any.pkg.tar.zst>
@@ -61,6 +88,8 @@ pwsh -File scripts/patch-iverilog-utf8-manifests.ps1
 - Corresponding source: <https://mirror.msys2.org/mingw/sources/mingw-w64-iverilog-1~13.0-2.src.tar.zst>
 - Source SHA-256: `fce280b0f1f475c14ba9eddeb1c4fa9dde45da802961003960d9911c5fcb869c`
 - License text: [`licenses/iverilog-COPYING.txt`](licenses/iverilog-COPYING.txt)
+- Additional license texts: [`../GPL-3.0.txt`](../GPL-3.0.txt) and
+  [`../LGPL-2.1.txt`](../LGPL-2.1.txt)
 
 ### bzip2 1.0.8
 

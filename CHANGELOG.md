@@ -4,6 +4,8 @@ All notable changes to BUAA CO Toolkit are documented in this file.
 
 ## [Unreleased]
 
+ - 将插件自有代码许可改为 MIT，补齐随包 Icarus 13.0 的 GPLv3 再分发声明、LGPL-2.1-or-later 声明、版权信息与完整许可正文。
+ - 每个 Release 增加 tag 仓库源码快照 `buaa-co-toolkit-<version>-source.tar.gz`，并在 README 与 Release notes 中提供固定版本的对应源码入口。
 ## [1.6.4] - 2026-11-24
 
 - 本版包含 1.6.3 候选版的全部改动。P7 自动功能测试按 SR 和 Cause 的已定义字段判分，保留完整 EPC 检查和原始读数。

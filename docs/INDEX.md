@@ -1,5 +1,6 @@
 # BUAA CO Toolkit | VSCode extension for computer organization course (P0-P7)
 
+定位: 本目录（`docs/`）专供 coding agent 与维护者查阅（架构导航、模块索引、实现契约与开发/发布说明）；面向插件用户的使用手册与专题指南位于根目录 `README.md` 与 `guides/`。
 入口: src/extension.ts activate()
 LSP: src/server.ts (路由) + src/languageClient.ts (客户端)
 架构: Client/Server IPC, TypeScript strict
@@ -34,13 +35,16 @@ LSP: src/server.ts (路由) + src/languageClient.ts (客户端)
   普通命令和用户 ASM 共用工作区自定义指令选择。JS/TS 使用内置引擎，只有 .class 时使用 co.toolchain.mars 配置的魔改 Mars。随机生成点使用 builtin-ts 和可选冻结 JS/TS 注册表，co.test.instructions 选择侧重点，co.test.concurrency 控制并发（默认 4，1–8）
   P7 stress mode（内部类型，非用户设置）: anchor(TS 课程 oracle 对拍、按宏观 PC 注入外部中断及停机见证) / probe(DM探针黑盒检查) / hybrid(runner 展开为前两者，P7 automatic 固定取值) / off(P3–P6 固定取值，同时关中断与 Timer)；probe 为 DUT-only，不能冒充 full-stack reference evidence
 
-专门文档:
-  custom-instructions.md: JS/TS 指令 SDK、运行/随机生成、课程语义与重放
-  automatic-test-concurrency.md: 自动测试并发、编译/文件复用策略与真实 CPU 吞吐对比
+工程专题与契约（`docs/`）:
+  development.md: 本地构建、门禁校验、五平台 VSIX 打包、CI smoke 与发布流程
   cpu-failure-workflow.md: 自动测试失败后的交互设计与实现边界
   diagnostic-catalog.md: MIPS/Verilog 诊断代码注册表（由 scripts/generate-diagnostic-catalog.mjs 生成，--check 校验漂移）
-  syntax-coverage-matrix.md: 语法覆盖矩阵
+  syntax-coverage-matrix.md: 内置 LSP/parser 语法覆盖矩阵
   semantic-colors.md: 语义 token 分类与 VS Code 主题协作
+
+用户文档（面向最终用户，行为或 SDK 变更时同步更新）:
+  README.md: 插件安装、界面入口、P0–P7 快速上手、内置工具与 FAQ
+  guides/custom-instructions.md: JS/TS 自定义指令编写指南与魔改 MARS 共存说明
 
 代码约定: // @index role — brief
 验证:

@@ -66,6 +66,9 @@ test('each platform VSIX retains its complete runtime and shared files only', as
     'src/development.ts': 'should be excluded',
     'vendor/iverilog/CORRESPONDING_SOURCES.json': '{}\n',
     'vendor/iverilog/build-linux.sh': '#!/bin/sh\n',
+    'vendor/iverilog/GPL-3.0.txt': 'GPL-3.0 text\n',
+    'vendor/iverilog/LGPL-2.1.txt': 'LGPL-2.1 text\n',
+    'THIRD_PARTY_NOTICES.md': '# Third-party notices\n',
     // A future platform directory must also be pruned without changing a static denylist.
     'vendor/iverilog/alpine-x64/bin/iverilog': 'future runtime'
   };
@@ -89,10 +92,13 @@ test('each platform VSIX retains its complete runtime and shared files only', as
     const expected = [
       'extension/vendor/iverilog/CORRESPONDING_SOURCES.json',
       'extension/vendor/iverilog/build-linux.sh',
+      'extension/vendor/iverilog/GPL-3.0.txt',
+      'extension/vendor/iverilog/LGPL-2.1.txt',
       ...runtimeFiles.map(file => `extension/vendor/iverilog/${target}/${file}`)
     ].sort();
     assert.deepEqual(vendorEntries, expected, target);
     assert.ok(entries.includes('extension/out/extension.js'), target);
+    assert.ok(entries.includes('extension/THIRD_PARTY_NOTICES.md'), target);
     for (const file of ['server.js', 'mips/host/workerMain.js', 'mips/cli/main.js', 'media/waveform.js', 'THIRD_PARTY_NOTICES.md']) {
       assert.ok(entries.includes(`extension/out/${file}`), `${target}: ${file}`);
     }

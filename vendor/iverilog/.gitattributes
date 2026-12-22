@@ -7,3 +7,7 @@ darwin-x64/** -text -whitespace
 linux-x64/** -text -whitespace
 linux-arm64/** -text -whitespace
 build-linux.sh text eol=lf
+
+# Shared Icarus license texts (GPLv3 and LGPL-2.1) stay LF-normalized.
+GPL-3.0.txt text eol=lf
+LGPL-2.1.txt text eol=lf

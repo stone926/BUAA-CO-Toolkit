@@ -12,6 +12,7 @@ conformance/**
 coverage/**
 dist/**
 docs/**
+guides/**
 memory/**
 .co/**
 scripts/**

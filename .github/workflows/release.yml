@@ -166,14 +166,18 @@ jobs:
       - name: Fetch and verify corresponding sources
         shell: bash
         run: |
+          version="$(node -p "require('./package.json').version")"
+          snapshot="buaa-co-toolkit-${version}-source.tar.gz"
           node scripts/fetch-iverilog-corresponding-sources.mjs dist/corresponding-sources
+          git archive --format=tar.gz --prefix="buaa-co-toolkit-${version}/" -o "dist/corresponding-sources/${snapshot}" HEAD
           (
             cd dist/corresponding-sources
+            sha256sum "${snapshot}" >> SHA256SUMS
             sha256sum --check --strict SHA256SUMS
             shopt -s nullglob
             SOURCE_ARCHIVES=(*.src.tar.zst *.tar.gz)
-            if [[ ${#SOURCE_ARCHIVES[@]} -ne 8 ]]; then
-              echo "Expected exactly eight corresponding-source archives, found ${#SOURCE_ARCHIVES[@]}." >&2
+            if [[ ${#SOURCE_ARCHIVES[@]} -ne 9 ]]; then
+              echo "Expected exactly nine corresponding-source archives, found ${#SOURCE_ARCHIVES[@]}." >&2
               exit 1
             fi
             diff -u \
@@ -195,6 +199,17 @@ jobs:
           if [ ! -s release-notes.md ]; then
             echo "Release ${GITHUB_REF_NAME}" > release-notes.md
           fi
+          cat >> release-notes.md <<EOF
+
+          ## 对应源码 / Corresponding Source
+
+          - [v13_0.tar.gz](https://github.com/${GITHUB_REPOSITORY}/releases/download/${GITHUB_REF_NAME}/v13_0.tar.gz)
+          - [SHA256SUMS](https://github.com/${GITHUB_REPOSITORY}/releases/download/${GITHUB_REF_NAME}/SHA256SUMS)
+          - [buaa-co-toolkit-${VERSION}-source.tar.gz](https://github.com/${GITHUB_REPOSITORY}/releases/download/${GITHUB_REF_NAME}/buaa-co-toolkit-${VERSION}-source.tar.gz)
+          - 7 个 Windows MSYS2 源码包（文件名、URL 和 SHA-256 见各平台 CORRESPONDING_SOURCES.json、SHA256SUMS 与 Release 附件）
+
+          Icarus Verilog 13.0 的许可证与源码说明见 VSIX 内的 THIRD_PARTY_NOTICES.md 和 vendor/iverilog/<target>/THIRD_PARTY_NOTICES.md。
+          EOF
 
       - name: Create GitHub release
         env:
