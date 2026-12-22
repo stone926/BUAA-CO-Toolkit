@@ -53,7 +53,15 @@ runs:
       run: |
         extract_root="${RUNNER_TEMP}/buaa-co-toolkit-vsix-${TARGET}"
         mkdir -p "${extract_root}"
-        unzip -q "${VSIX}" -d "${extract_root}"
+        if command -v unzip >/dev/null 2>&1; then
+          unzip -q "${VSIX}" -d "${extract_root}"
+        else
+          # The windows-2025 image no longer ships unzip in the Bash PATH.
+          # Expand-Archive accepts only .zip file names; stage a .zip copy first.
+          cp "${VSIX}" "${extract_root}.zip"
+          powershell -NoProfile -NonInteractive -Command "Expand-Archive -LiteralPath '${extract_root}.zip' -DestinationPath '${extract_root}' -Force"
+          rm -f "${extract_root}.zip"
+        fi
         if ! grep -Fq "TargetPlatform=\"${TARGET}\"" "${extract_root}/extension.vsixmanifest"; then
           echo "VSIX manifest is not targeted to ${TARGET}." >&2
           exit 1
